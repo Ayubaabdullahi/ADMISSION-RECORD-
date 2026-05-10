@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>New Generation MIS | Luxury Premium v4</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --primary: #001f3f; --accent: #d4af37; --bg: #f4f6f9;
+}
+
+body { margin: 0; font-family: 'Inter', sans-serif; background: var(--bg); overflow-x: hidden; }
+
+/* --- Menu & Navigation --- */
+.hamburger { position: fixed; top: 20px; left: 20px; z-index: 1001; background: var(--primary); color: white; border: none; padding: 12px; border-radius: 8px; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+.sidebar { position: fixed; top: 0; left: -280px; width: 260px; height: 100%; background: var(--primary); color: white; z-index: 1000; transition: 0.3s; padding-top: 80px; }
+.sidebar.active { left: 0; }
+.sidebar a { display: block; padding: 15px 25px; color: #bdc3c7; text-decoration: none; border-left: 4px solid transparent; font-weight: 500; }
+.sidebar a:hover { background: rgba(255,255,255,0.1); color: var(--accent); border-left: 4px solid var(--accent); }
+
+/* --- UI Layout --- */
+.main-content { padding: 20px; max-width: 900px; margin: 0 auto; }
+header { text-align: center; padding: 40px 20px; background: linear-gradient(135deg, #001f3f 0%, #003366 100%); color: white; border-bottom: 5px solid var(--accent); border-radius: 0 0 30px 30px; margin-bottom: 30px; }
+.card { background: white; border-radius: 20px; padding: 20px; margin-bottom: 25px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); }
+
+/* --- Analytics Grid --- */
+.analytics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-bottom: 30px; }
+.stat-card { background: white; padding: 20px; border-radius: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border-left: 6px solid #ccc; position: relative; }
+.stat-card h4 { margin: 0; font-size: 11px; color: #7f8c8d; text-transform: uppercase; }
+.stat-card .value { font-size: 28px; font-weight: 700; color: var(--primary); margin: 5px 0; }
+.stat-card .label { font-size: 10px; background: #e8f5e9; color: #27ae60; padding: 3px 8px; border-radius: 10px; font-weight: 600; display: inline-block; }
+
+/* Colors for stats */
+.total { border-left-color: #f1c40f; }
+.nursery { border-left-color: #3498db; }
+.primary { border-left-color: #2ecc71; }
+.secondary { border-left-color: #9b59b6; }
+.health { border-left-color: #e67e22; }
+.growth { border-left-color: #e74c3c; }
+
+/* --- Inputs & Buttons --- */
+.input-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+input, select, textarea { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #ddd; box-sizing: border-box; font-family: inherit; }
+.btn-pro { cursor: pointer; padding: 12px; border-radius: 10px; border: none; background: var(--primary); color: white; font-weight: 600; width: 100%; margin-top: 10px; }
+
+/* --- Luxury Student Row --- */
+.student-row { display: flex; align-items: center; padding: 20px; border-bottom: 1px solid #eee; gap: 20px; background: #fff; border-radius: 15px; margin-bottom: 10px; }
+.student-row img { width: 110px; height: 110px; border-radius: 12px; border: 3px solid var(--accent); object-fit: cover; }
+.student-info { flex-grow: 1; }
+.student-info h3 { margin: 0 0 5px; color: var(--primary); font-size: 1.3rem; }
+.actions { display: flex; gap: 8px; margin-top: 10px; }
+.btn-sm { padding: 6px 12px; border-radius: 6px; border: none; cursor: pointer; font-size: 11px; font-weight: 700; }
+
+.modal-overlay { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); z-index:2000; align-items:center; justify-content:center; }
+.modal-content { background: white; width: 90%; max-width: 450px; padding: 30px; border-radius: 20px; border-top: 10px solid var(--accent); }
+
+#print-paper { display: none; }
+
+@media print {
+  body * { display: none !important; }
+  #print-paper, #print-paper * { display: block !important; }
+  #print-paper { position: absolute; left: 0; top: 0; width: 100%; padding: 30px; background: white; }
+  .p-header { text-align: center; border-bottom: 4px double #000; padding-bottom: 10px; margin-bottom: 20px; }
+  .p-grid { display: flex; gap: 30px; align-items: flex-start; }
+  .p-img { width: 180px; height: 180px; border: 2px solid #000; border-radius: 10px; }
+  .p-shaida { margin-top: 30px; padding: 20px; border: 1px dashed #000; background: #fefefe; line-height: 1.6; font-size: 1.1rem; }
+}
+</style>
+</head>
+<body>
+
+<button class="hamburger" onclick="toggleSidebar()">☰ Menu</button>
+
+<nav class="sidebar" id="sidebar">
+    <a href="#" onclick="showPage('dashboard')">🏠 Dashboard</a>
+    <a href="#" onclick="showPage('add-student')">➕ Add New Student</a>
+    <a href="#" onclick="showPage('view-records')">👨‍🎓 View Records</a>
+    <a href="#">🔐 Admin Login</a>
+    <a href="#">❓ Help Center</a>
+    <a href="#" onclick="toggleSidebar()" style="color:var(--accent);">✖ Close Menu</a>
+</nav>
+
+<div class="main-content">
+    <header>
+        <h2 style="margin:0;">New Generation Students Record System</h2>
+        <p style="color:var(--accent); font-size:0.7rem; letter-spacing:2px; font-weight:700; margin-top:10px;">PREMIUM WORLD ANALYTICS 2026</p>
+    </header>
+
+    <div id="dashboard" class="page-content">
+        <div class="analytics-grid">
+            <div class="stat-card total">
+                <h4>Total Students</h4>
+                <div class="value">1,450</div>
+                <div class="label">GLOBAL VERIFIED</div>
+            </div>
+            <div class="stat-card nursery">
+                <h4>Nursery Section</h4>
+                <div class="value">420</div>
+                <div class="label">LATEST DATA</div>
+            </div>
+            <div class="stat-card primary">
+                <h4>Primary Section</h4>
+                <div class="value">680</div>
+                <div class="label">LATEST DATA</div>
+            </div>
+            <div class="stat-card secondary">
+                <h4>Secondary Section</h4>
+                <div class="value">350</div>
+                <div class="label">LATEST DATA</div>
+            </div>
+            <div class="stat-card health">
+                <h4>WHO Age (18-22)</h4>
+                <div class="value">22</div>
+                <div class="label" style="background:#fff3e0; color:#e67e22;">HEALTH ALERT</div>
+            </div>
+            <div class="stat-card growth">
+                <h4>2026 New Intake</h4>
+                <div class="value">185</div>
+                <div class="label" style="background:#ffebee; color:#c0392b;">ANNUAL GROWTH</div>
+            </div>
+        </div>
+
+        <div class="card" style="text-align:center; padding:40px;">
+            <h3 style="color:var(--primary);">System Management Ready</h3>
+            <p style="color:#666;">Danna "Add New Student" dake menu don fara aiki.</p>
+            <button class="btn-pro" onclick="showPage('add-student')" style="max-width:200px;">Get Started</button>
+        </div>
+    </div>
+
+    <div id="add-student" class="card page-content" style="display:none;">
+        <h3 style="color:var(--primary);">Enrollment Portal</h3>
+        <div class="input-grid">
+            <input id="studentId" placeholder="ID Number">
+            <input id="fullName" placeholder="Full Name">
+            <select id="section" onchange="updateClasses('section', 'class')">
+                <option value="">Select Section</option>
+                <option value="Nursery">Nursery</option>
+                <option value="Primary">Primary</option>
+                <option value="Secondary">Secondary</option>
+            </select>
+            <select id="class"><option value="">Select Class</option></select>
+            <input id="address" placeholder="Address">
+            <input id="parentName" placeholder="Parent/Guardian">
+        </div>
+        <div style="margin-top:20px; display:flex; align-items:center; gap:15px;">
+            <img id="preview" style="width:100px; height:100px; border:2px solid var(--accent); border-radius:10px;" src="https://via.placeholder.com/100">
+            <input type="file" id="fileInput" accept="image/*" capture="camera" onchange="previewImage(event)">
+        </div>
+        <button class="btn-pro" onclick="saveStudent()">Verify & Save Student</button>
+    </div>
+
+    <div id="view-records" class="card page-content" style="display:none;">
+        <h3>Registry Explorer</h3>
+        <div class="input-grid" style="margin-bottom:20px;">
+            <select id="filterSection" onchange="updateClasses('filterSection', 'filterClass')">
+                <option value="">Sections</option>
+                <option value="Nursery">Nursery</option>
+                <option value="Primary">Primary</option>
+                <option value="Secondary">Secondary</option>
+            </select>
+            <select id="filterClass" onchange="loadStudents()"><option value="">Classes</option></select>
+        </div>
+        <div id="students-list"></div>
+    </div>
+</div>
+
+<div id="edit-modal" class="modal-overlay">
+    <div class="modal-content">
+        <h4 style="margin:0 0 15px;">Edit Student Record</h4>
+        <input id="editName" style="margin-bottom:10px;" placeholder="Name">
+        <input id="editAddress" style="margin-bottom:10px;" placeholder="Address">
+        <button class="btn-pro" onclick="updateRecord()">Save Update</button>
+        <button class="btn-pro" style="background:#888;" onclick="closeModals()">Cancel</button>
+    </div>
+</div>
+
+<div id="shaida-modal" class="modal-overlay">
+    <div class="modal-content">
+        <h4 style="margin:0 0 10px;">Add Shaida / Testimonial</h4>
+        <textarea id="shaida-input" rows="4" placeholder="Misali: Wannan dalibi mai hazaka ne..."></textarea>
+        <button class="btn-pro" style="background:var(--accent); color:#000;" onclick="executePrint()">Generate & Print Paper 🖨️</button>
+        <button class="btn-pro" style="background:#888;" onclick="closeModals()">Cancel</button>
+    </div>
+</div>
+
+<div id="print-paper">
+    <div class="p-header">
+        <h1 style="margin:0;">NEW GENERATION MIS</h1>
+        <p style="margin:5px 0;">Sokoto State, Nigeria | Motto: "Shaping Minds, Building Futures"</p>
+        <h3 style="text-decoration:underline;">OFFICIAL STUDENT VERIFICATION</h3>
+    </div>
+    <div class="p-grid">
+        <img id="p-img" class="p-img">
+        <div style="font-size: 1.1rem;">
+            <p><b>Full Name:</b> <span id="p-name"></span></p>
+            <p><b>ID Number:</b> <span id="p-id"></span></p>
+            <p><b>Section:</b> <span id="p-section"></span></p>
+            <p><b>Class:</b> <span id="p-class"></span></p>
+            <p><b>Parent:</b> <span id="p-parent"></span></p>
+        </div>
+    </div>
+    <div class="p-shaida">
+        <b>OFFICIAL TESTIMONIAL / SHAIDA:</b><br>
+        <span id="p-shaida-text"></span>
+    </div>
+    <div style="margin-top:60px; display:flex; justify-content:space-between; text-align:center;">
+        <div>________________________<br>Admin Signature</div>
+        <div>________________________<br>Date & Stamp</div>
+    </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getFirestore, collection, addDoc, getDocs, query, where, doc, deleteDoc, updateDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDm35w4edp811CsLhyiUSUqlkEt69_BWYU",
+  authDomain: "loginsysterm.firebaseapp.com",
+  projectId: "loginsysterm",
+  storageBucket: "loginsysterm.firebasestorage.app",
+  messagingSenderId: "181422276481",
+  appId: "1:181422276481:web:0a74d8a68c2446a4673280"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+const classData = {
+    "Nursery": ["Nursery 1", "Nursery 2", "Nursery 3"],
+    "Primary": ["Primary 1", "Primary 2", "Primary 3", "Primary 4", "Primary 5", "Primary 6"],
+    "Secondary": ["JSS 1", "JSS 2", "JSS 3", "SS 1", "SS 2", "SS 3"]
+};
+
+window.toggleSidebar = () => document.getElementById("sidebar").classList.toggle("active");
+window.showPage = (id) => {
+    document.querySelectorAll('.page-content').forEach(p => p.style.display = 'none');
+    document.getElementById(id).style.display = 'block';
+    if(window.innerWidth < 768) {
+        const sidebar = document.getElementById("sidebar");
+        if(sidebar.classList.contains("active")) toggleSidebar();
+    }
+}
+window.updateClasses = (secId, clsId) => {
+    const sec = document.getElementById(secId).value;
+    const clsSelect = document.getElementById(clsId);
+    clsSelect.innerHTML = '<option value="">Class</option>';
+    if(classData[sec]) classData[sec].forEach(c => clsSelect.innerHTML += `<option value="${c}">${c}</option>`);
+}
+window.previewImage = (e) => {
+    const r = new FileReader();
+    r.onload = () => document.getElementById("preview").src = r.result;
+    r.readAsDataURL(e.target.files[0]);
+}
+
+window.saveStudent = async () => {
+    const data = {
+        studentId: document.getElementById("studentId").value,
+        fullName: document.getElementById("fullName").value,
+        section: document.getElementById("section").value,
+        class: document.getElementById("class").value,
+        address: document.getElementById("address").value,
+        parentName: document.getElementById("parentName").value,
+        photo: document.getElementById("preview").src
+    };
+    await addDoc(collection(db, "students"), data);
+    alert("Record Saved!");
+    location.reload();
+}
+
+window.loadStudents = async () => {
+    const list = document.getElementById("students-list");
+    const sec = document.getElementById("filterSection").value;
+    const cls = document.getElementById("filterClass").value;
+    list.innerHTML = "Fetching...";
+    let q = collection(db, "students");
+    if(sec) q = query(q, where("section", "==", sec));
+    if(cls) q = query(q, where("class", "==", cls));
+
+    const snap = await getDocs(q);
+    list.innerHTML = "";
+    snap.forEach(d => {
+        const s = d.data();
+        list.innerHTML += `
+            <div class="student-row">
+                <img src="${s.photo}">
+                <div class="student-info">
+                    <h3>${s.fullName}</h3>
+                    <div style="font-size:13px;">ID: ${s.studentId} | ${s.class}</div>
+                    <div class="actions">
+                        <button class="btn-sm" style="background:var(--accent); color:#000;" onclick="openShaidaModal('${d.id}')">🖨️ PRINT</button>
+                        <button class="btn-sm" style="background:var(--primary); color:#fff;" onclick="openEdit('${d.id}')">✏️ EDIT</button>
+                        <button class="btn-sm" style="background:#e74c3c; color:#fff;" onclick="deleteRecord('${d.id}')">🗑️</button>
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+}
+
+window.closeModals = () => {
+    document.getElementById("edit-modal").style.display = "none";
+    document.getElementById("shaida-modal").style.display = "none";
+}
+
+let currentPrintId = null;
+window.openShaidaModal = (id) => {
+    currentPrintId = id;
+    document.getElementById("shaida-input").value = "";
+    document.getElementById("shaida-modal").style.display = "flex";
+}
+
+window.executePrint = async () => {
+    const shaidaText = document.getElementById("shaida-input").value;
+    const d = await getDoc(doc(db, "students", currentPrintId));
+    const s = d.data();
+    document.getElementById("p-img").src = s.photo;
+    document.getElementById("p-name").innerText = s.fullName;
+    document.getElementById("p-id").innerText = s.studentId;
+    document.getElementById("p-section").innerText = s.section;
+    document.getElementById("p-class").innerText = s.class;
+    document.getElementById("p-parent").innerText = s.parentName;
+    document.getElementById("p-shaida-text").innerText = shaidaText;
+    closeModals();
+    setTimeout(() => { window.print(); }, 500);
+}
+
+let editId = null;
+window.openEdit = async (id) => {
+    editId = id;
+    const d = await getDoc(doc(db, "students", id));
+    document.getElementById("editName").value = d.data().fullName;
+    document.getElementById("editAddress").value = d.data().address;
+    document.getElementById("edit-modal").style.display = "flex";
+}
+
+window.updateRecord = async () => {
+    await updateDoc(doc(db, "students", editId), {
+        fullName: document.getElementById("editName").value,
+        address: document.getElementById("editAddress").value
+    });
+    alert("Updated!");
+    location.reload();
+}
+
+window.deleteRecord = async (id) => {
+    if(confirm("Confirm Delete?")) {
+        await deleteDoc(doc(db, "students", id));
+        loadStudents();
+    }
+}
+</script>
+</body>
+</html>
